@@ -1,0 +1,243 @@
+{%extends 'shop/basic.html'%}
+
+<title>{% block title %} Search results-MaC{% endblock %}</title>
+{% block css %}
+<style>
+    .col-md-3 {
+        display: inline-block;
+        margin-left: 60px;
+        margin-bottom: 4px;
+    }
+
+    .col-md-3 img {
+        width: 286px;
+        height: 240px;
+    }
+
+
+    body .carousel-control-prev-icon,
+    body .carousel-control-next-icon {
+        background-color: rgb(160, 41, 142);
+        margin-left: 50px;
+        margin-right: 50px;
+        /* margin-top: 250px; */
+        /* position: absolute; */
+    }
+
+    body .carousel-indicators {
+        bottom: -40px;
+        /* background-color: #ea1010; */
+    }
+
+    body .carousel-control-prev,
+    body .carousel-control-next {
+        top: auto;
+        bottom: auto;
+        padding-top: 222px;
+    }
+
+    body .card {
+        margin-left: 0px;
+        width: 20%;
+    }
+
+    /* 
+  body .no-padding {
+    padding-left: 0;
+    padding-right: 0;
+  } */
+</style>
+{% endblock %}
+
+{%block body%}
+
+{%load static%}
+
+<!-- slideshow starts here -->
+<div class="container my-4">
+    {% for products, range , nSlides in allprods %}
+    <h2 align="center"> {{products.0.category}} </h2>
+
+    <div class="row">
+        <div id="demo{{forloop.counter}}" class="col carousel slide my-3 ">
+            <ul class="carousel-indicators">
+
+                <li data-bs-target="#demo{{forloop.counter}}" data-bs-slide-to="0" class="active" aria-current="true">
+                </li>
+
+                {% for i in range %}
+                <li data-bs-target="#demo{{forloop.parentloop.counter}}" data-bs-slide-to="{{i}}"> </li>
+                {% endfor %}
+
+            </ul>
+
+            <div class="container carousel-inner no-padding">
+
+                <div class="carousel-item active">
+
+                    {% for i in products %}
+
+                    <div class="col-xs-3 col-sm-3 col-md-3">
+                        <div class="card align-items-center" style="width: 18rem;">
+                            <img src='/media/{{i.image}}' class="card-img-top" alt="...">
+                            <div class="card-body">
+                                <h5 class="card-title" id="namepr{{i.id}}">{{i.product_name}}</h5>
+                                <p class="card-text" id="descpr{{i.id}}">{{i.desc|slice:"0:50"}}..</p>
+                                <b>
+                                    <p class="card-text" id="pricepr{{i.id}}">Rs. {{i.price}}</p>
+                                </b>
+                                <span id="divpr{{i.id}}" class="divpr">
+                                    <button id="pr{{i.id}}" class="btn btn-primary cart">Add to CART</button>
+                                </span>
+
+                                <a href="/shop/productview/{{i.id}}"><button id="qv{{i.id}}"
+                                        class="btn btn-primary cart">Qucik
+                                        view</button></a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- to start newslide -->
+                    {% if forloop.counter|divisibleby:4 and forloop.counter > 0 and not forloop.last %}
+                </div>
+                <div class="carousel-item"> <!-- new slide -->
+                    {% endif %}
+
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+        <!-- left and right control for slide   -->
+
+        <a class="carousel-control-prev" data-bs-target="#demo{{forloop.counter}}" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        </a>
+
+        <a class="carousel-control-next" href="#demo{{forloop.counter}}" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </a>
+    </div>
+    <hr>
+    {% endfor %}
+</div>
+{% endblock %}
+
+<!-- CREATING CART -->
+{%block js%}
+<script>
+
+    {% if msg|length != 0 %}
+    alert('{{msg}}');
+    window.location.href = '/';
+    {% endif %}
+
+    console.log('working');
+
+    // find out the cart from local storage and if cart doesn't exist 
+    if (localStorage.getItem('cart') == null) {
+        var cart = {};
+    }
+
+    // if cart exist
+    else {
+        cart = JSON.parse(localStorage.getItem('cart'));
+        // document.getElementById('cart').innerHTML = Object.keys(cart).length;
+        updateCart(cart);
+        updatePopover(cart);
+    }
+
+    // jQuery
+    // if the add to cart button is clicked
+    $('.cart').click(function () {
+        var idstr = this.id.toString();
+
+        // if item already present in cart
+        if (cart[idstr] != undefined) {
+            var qty = cart[idstr][0] + 1;
+            cart[idstr] = [qty, name, desc, price];
+        }
+
+        // if item is not Present
+        else {
+            var qty = 1;
+            var name = document.getElementById('name' + idstr).innerHTML;
+            var desc = document.getElementById('desc' + idstr).innerHTML;
+            var price = document.getElementById('price' + idstr).innerHTML;
+            cart[idstr] = [qty, name, desc, price];
+        }
+        updateCart(cart);
+        updatePopover(cart);
+
+    });
+
+
+    // add popover to cart
+
+    $(document).ready(function () {
+        $('#popcart').popover();
+        updatePopover(cart);
+
+    });
+
+    function updatePopover(cart) {
+
+        var popStr = '';
+        popStr = popStr + "<h5> Your Items </h5> <div class='mx-2 my-2'>";
+        var i = 1;
+        for (var item in cart) {
+            popStr = popStr + "<b>" + i + "</b>.";
+            popStr = popStr + document.getElementById('name' + item).innerHTML + " Qty: " + cart[item][0] + '<br>' + " Price: " + (document.getElementById('price' + item).innerHTML) + '<br>';
+            i = i + 1;
+        }
+        popStr = popStr + "</div> <a class='btn btn-primary' href='/shop/checkout' id='checkout'>Checkout</a> "
+        document.getElementById('popcart').setAttribute('data-bs-content', popStr)
+        // document.getElementById('popcart').setAttribute('data-bs-title', Cart)
+        $('#popcart').popover('enable');
+    }
+
+    function updateCart(cart) {
+        var sum = 0;
+        for (var item in cart) {
+            sum = sum + cart[item][0];
+            document.getElementById('div' + item).innerHTML = "<button id = 'minus" + item + "' class='btn btn-primary minus'>-</button> <span id='val" + item + "' >" + cart[item][0] + " </span>  <button id = 'plus" + item + "' class='btn btn-primary plus'>+</button>";
+        }
+        // to save the item 
+        localStorage.setItem('cart', JSON.stringify(cart));
+        document.getElementById('cart').innerHTML = sum; //Object.keys(cart).length;
+        updatePopover(cart);
+    }
+
+    // if plus or minus button is clicked
+    // .divpr is class name 
+    $('.divpr').on('click', 'button.minus', function () {
+        a = this.id.slice(7,);
+        cart['pr' + a][0] = cart['pr' + a][0] - 1;
+        cart['pr' + a][0] = Math.max(0, cart['pr' + a][0]);
+        document.getElementById('valpr' + a).innerHTML = cart['pr' + a][0];
+        updateCart(cart);
+    });
+
+
+    $('.divpr').on('click', 'button.plus', function () {
+        a = this.id.slice(6,);
+        cart['pr' + a][0] = cart['pr' + a][0] + 1;
+        document.getElementById('valpr' + a).innerHTML = cart['pr' + a][0];
+        updateCart(cart);
+    });
+    updatePopover(cart);
+
+    function clearCart(cart) {
+        cart = JSON.parse(localStorage.getItem('cart'));
+        for (var item in cart) {
+            document.getElementById('div' + item).innerHTML = '<button id="' + item + '" class="btn btn-primary cart">Add to CART</button>'
+        }
+        localStorage.clear();
+        cart = {};
+        updateCart(cart);
+    }
+
+
+
+</script>
+{% endblock %}

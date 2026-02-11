@@ -1,0 +1,124 @@
+{% extends 'shop/basic.html' %}
+
+{%block title%} MaC Tracker {%endblock%}
+{% block css %} <style></style>{% endblock %}
+
+{% block body %}
+
+<div class="container">
+    <div class="col my-4">
+        <h2>Enter your order id and Email Address to Track your Order</h2>
+        <form method="post" action="#" id="trackerForm">{%csrf_token%}
+
+            <div class="form-floating my-2">
+                <input type="text" class="form-control" id="orderId" name="orderId" placeholder="Order Id">
+                <label for="orderId">Order Id</label>
+            </div>
+
+            <div class="form-floating my-2">
+                <input type="email" class="form-control" id="email" name="email" placeholder="email">
+                <label for="email" autocomplete="email">Email</label>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Track Order</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="col my-4">
+        <h2> Your Order Status:</h2>
+        <div class="my-4">
+            <ol class="list-group list-group-numbered" id="items">
+                Please enter your order id and email to know your status
+                <!-- order updates -->
+            </ol>
+        </div>
+    </div>
+
+    <div class="col my-4">
+        <h2> Your Order Details:</h2>
+        <div class="my-4">
+            <ol class="list-group list-group-numbered" id="itemdetails">
+                Please enter your order id and email
+                <!-- item details -->
+            </ol>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+    $('#trackerForm').submit(function (event) {
+
+        $('#items').empty();
+        var formData = {
+            'orderId': $('input[name=orderId]').val(),
+            'email': $('input[name=email]').val(),
+            'csrfmiddlewaretoken': $('input[name=csrfmiddlewaretoken]').val()
+        };
+
+        $.ajax({
+            type: 'POST',
+            url: '/shop/tracker/',
+            data: formData,
+            encode: true
+
+        })
+
+            .done(function (data) {
+                $('#itemdetails').empty();
+                data = JSON.parse(data);
+
+                if (data['status'] == 'success') {
+                    updates = data["updates"]; //first in dumps
+
+                    for (i = 0; i < updates.length; i++) {
+                        let text = updates[i]['text'];
+                        let time = updates[i]['time'];
+                        mystr = `<li class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div class="ms-2 me-auto">
+                                    <div class="fw-bold">${text}</div>
+                                    </div>
+                                    <span class="badge bg-warning text-dark rounded-pill">${time}</span>
+                                </li>`
+                        $('#items').append(mystr);
+                    }
+
+                    //PRINT ORDER details
+                    details = JSON.parse(data["item_json"]);
+                    for (item in details) {
+                        let qty = details[item][0];
+                        let name = details[item][1];
+                        let desc = details[item][2];
+
+                        mystr = `<li class="list-group-item d-flex justify-content-between align-items-start">
+                                <div class="ms-2 me-auto">
+                                    <div class="fw-bold">${name}</div>
+                                    ${desc}
+                                </div>
+                                <span class="badge bg-warning text-dark rounded-pill">Quantity:${qty}</span>
+                                </li>`
+
+                        $('#itemdetails').append(mystr); //citems
+                    }
+                }
+
+                else {
+                    mystr = `<li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div class="ms-2 me-auto">
+                        <div class="fw-bold">Sorry, No details found. Please check your Order Id and Email</div>
+                    </div>
+                    </li>`
+                    $('#items').append(mystr);
+                    $('#itemdetails').append(mystr); //citems
+                }
+
+            });
+        event.preventDefault();
+    });
+
+</script>
+{% endblock %}

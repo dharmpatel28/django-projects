@@ -1,0 +1,132 @@
+{%extends 'shop/basic.html'%}
+
+<title>{% block title %} MaC Blog{% endblock %}</title>
+{% block css %}
+<style>
+    span.previous {
+        background-color: black;
+        margin-left: 600px;
+        border-radius: 15px;
+
+    }
+
+    span.next {
+        background-color: black;
+        border-radius: 10px;
+        margin-left: 10px;
+    }
+</style>
+{% endblock %}
+
+{%block body%}
+
+<!-- script for facebook like share anf comment  -->
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_GB/sdk.js#xfbml=1&version=v19.0"
+    nonce="ks9Kx9Ol"></script>
+
+<div class="container my-4" id="blog{{post.post_id}}">
+    <div class="row my-4">
+        <div class="col-md-8 blog-main" align="left">
+            <h3 class="pb-3 mb-4 font-italic border-bottom">
+                {{post.title}}
+
+            </h3>
+
+
+            <div>
+                <img align="left" class="card-img flex-auto d-none d-md-block my--4" alt="Thumbnail [200x250]"
+                    style="width: 200px; height: 300px;" src='/media/{{post.thumbnail}}' data-holder-rendered="true">
+
+
+
+                <div class="blog-post mx-2" align="center">
+                    <h2 class="blog-post-title">{{post.head0}}</h2>
+                    <p class="blog-post-meta">January 1, 2014 by <a href="#">Mark</a>
+                    </p>
+
+                    {{post.head0}}
+
+                    <h2>{{post.head1}}</h2>
+                    <p>{{post.chead1}}</p>
+
+
+                    <h3>{{post.head2}}</h3>
+                    <p>{{post.chead2}}</p>
+                </div>
+
+            </div>
+
+        </div><!-- /.blog-main -->
+
+        <aside class="col-md-4 blog-sidebar">
+            <div class="p-3 mb-3 bg-light rounded">
+                <h4 class="font-italic">About</h4>
+                <p class="mb-0">MaC is an E-commerce website. You can use it to buy and search for items online</p>
+            </div>
+
+            <div class="p-3">
+                <h4 class="font-italic">Follow Us on</h4>
+                <ol class="list-unstyled">
+                    <li><a href="#">GitHub</a></li>
+                    <li><a href="#">Twitter</a></li>
+                    <li><a href="#">Facebook</a></li>
+                </ol>
+            </div>
+
+            <div class="fb-like" data-href="http://127.0.0.1:8000/blog/blogpost/{{post.post_id}}" data-width=""
+                data-layout="" data-action="" data-size="" data-share="true"></div>
+
+            <div class="fb-share-button" data-href="http://127.0.0.1:8000/blog/blogpost/{{post.post_id}}" data-layout=""
+                data-size="">
+                <a target="_blank"
+                    href="https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2F127.0.0.1%3A8000%2Fblog%2Fblogpost%2F6&amp;src=sdkpreparse"
+                    class="btn btn-danger">Share</a>
+            </div>
+
+        </aside><!-- /.blog-sidebar -->
+
+    </div>
+</div>
+
+<div aria-label="Page navigation example">
+    <ul class="pagination">
+
+        <span id="pre{{post.post_id}}" class="previous">
+            <li class="page-item"><button class="page-link" id="previous" href="">Previous</button></li>
+        </span>
+
+        <span id="next {{post.post_id}}" class="next">
+            <li class="page-item"><button class="page-link" id="next" href="">Next</button></li>
+        </span>
+
+    </ul>
+    <div class="fb-comments" data-href="http://127.0.0.1:8000/blog/blogpost/{{post.post_id}}" data-width=""
+        data-numposts=""></div>
+</div>
+
+
+{% endblock %}
+
+{% block js%}
+<script>
+
+    $('.previous').click(function () {
+        var idstr = this.id.toString();
+        a = this.id.slice(3,);
+        a = a - 1;
+        window.location.href = "/blog/blogpost/" + a;
+
+        if (a == 0) {
+            window.location.href = "/blog/blogpost/1";
+        }
+    });
+
+    $('.next').click(function () {
+        var idstr = this.id.toString();
+        a = parseInt(this.id.slice(4,));
+        a = a + 1;
+        window.location.href = "/blog/blogpost/" + a;
+    })
+
+</script>
+{% endblock %}

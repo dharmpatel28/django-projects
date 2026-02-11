@@ -1,0 +1,132 @@
+{% extends 'home/base.html' %}
+
+{% block title %}
+  blogpost
+{% endblock %}
+
+{% block blogactive %}
+  active
+{% endblock %}
+
+{% block body %}
+
+  {% load humanize %}
+  {% load extras %}
+
+  <div class="container my-4">
+
+    <div class="row">
+      <h2 class=" col-md-10 blog-post-title"><u>{{ post.title }}</u>  </h2>
+  
+      <h4 style="text-align: right" class="col-md-2"><i>{{post.views}} Views </i></h4>
+    </div>
+
+    <p class="blog-post-meta m-4">
+      <i>{{ post.date }} by <b><u>{{ post.author }}</u></b></i>
+    </p>
+
+    <img class="card-img-right flex-auto d-none d-md-block m-4" data-src="holder.js/200x250?theme=thumb" alt="Thumbnail [200x250]" style="width: auto; height: 250px;" src="/media/{{ post.image }}" data-holder-rendered="true" />
+
+    <p>
+      <ul>{{ post.content|linebreaksbr }}</ul>
+    </p>
+  </div>
+
+  <div class="container">
+    <h2>Comments ({{comments.count}})</h2>
+
+    <div class="my-2">
+
+      {% if user.is_authenticated %}
+        <form action="/blog/postcomment" method="post">
+          {% csrf_token %}
+    
+          <div class="form-group my-2">
+            <label for="comment">Post Comment</label>
+            <input type="text" class="form-control my-2" name="comment" id="comment" placeholder="Enter Comments here"/>
+          </div>
+    
+          <input type="hidden" name="postsno" value="{{ post.sno }}" />
+          <input type="hidden" value='parentSno' value="">
+          <button type="submit" class="btn btn-primary"> Submit </button>
+        </form>
+
+      {% else %}
+        Please Login to post a comment
+
+      {% endif %}
+    </div>
+
+  
+    {% for comment in comments %}
+    
+      <div class="row m-3 border border-dark">
+
+          <div class="col-md-1">
+            <img class="rounded mx-auto d-block w-100 p-2" src="/static/image/user.png"  alt="user">
+          </div>
+
+          <div class="col-md-9"> 
+            <b> {{comment.user.username}} </b> 
+            <div>{{comment.comment}}</div>
+
+            <div class="reply mx-0">
+              
+                <button class="btn btn-primary m-2" type="button" data-bs-toggle="collapse" data-bs-target="#replybox{{comment.sno}}" aria-expanded="false" aria-controls="#replybox{{comment.sno}}">
+                  Reply
+                </button>
+              
+              <div class="collapse m-2" id="replybox{{comment.sno}}">
+                <div class="card card-body">
+                  
+                  <form action="/blog/postcomment" method="post">
+                    {% csrf_token %}
+              
+                    <div class="form-group m-1">
+                      <label for="comment">Post a Reply</label>
+                      <input type="text" class="form-control my-2" name="comment" id="comment" placeholder="Enter your reply here" />
+                      <input type="hidden" name='parentSno' value="{{comment.sno}}">
+                    </div>
+              
+                    <input type="hidden" name="postsno" value="{{ post.sno }}" />
+                    <button type="submit" class="btn btn-primary"> Submit </button>
+                  </form>
+
+                </div>
+              </div>
+
+              <div class="row  replies m-2" >
+                {% for reply in replydict|get_val:comment.sno %}
+                  
+                  <div class="col-md-1">
+                    <img class="rounded mx-auto d-block w-100 p-2" src="/static/image/user.png"  alt="user">
+                  </div>
+
+                  <div class="col-md-7">
+
+                    <b>{{reply.user.username}}</b> : <i>{{reply.comment}}</i> 
+                     
+                    <br>
+                  </div>
+
+                  <div class="col-md-4">
+                    {{reply.date | naturaltime}}
+                  </div>  
+
+                {% endfor %}
+              </div>
+
+            </div>
+
+          </div>
+          
+          <div class="col-md-2"  style="text-align:center">
+            {{comment.date | naturaltime}}
+          </div>  
+          
+      </div>
+
+    {% endfor %}
+
+  </div>
+{% endblock %}

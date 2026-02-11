@@ -1,0 +1,145 @@
+{% extends 'shop/basic.html' %}
+
+{%block title%} Order checkout {%endblock%}
+{% block css %} <style></style>{% endblock %}
+
+{% block body %}
+
+<div class="container border border-secondary my-3">
+    <div class="col my-4">
+        <h2>Step 1: MAC Express Checkout- Review Your Cart Items </h2>
+        <div class="my-4">
+            <ol class="list-group list-group-numbered" id="items">
+                <!-- code is in javascript sections -->
+            </ol>
+            
+            <div  id="totalprice">
+                <!-- code is in javascript sections -->
+            </div>
+
+        </div>
+    </div>
+    
+    <hr>
+
+    <div class="col my-4">
+        <h2> Step 2: Enter Address and other Details:</h2>
+
+        <form method="post" action="/shop/checkout/">{%csrf_token%}
+
+            <input type="hidden" name="itemsJson" id="itemsJson">
+            <input type="hidden" name="amount" id="amount">
+            
+            <div class="form-floating my-2">
+                <input type="text" class="form-control" id="name" name="name" placeholder="name">
+                <label for="inputname">Enter your Name</label>
+            </div>
+
+            <div class="form-floating my-2">
+                <input type="email" class="form-control" id="email" name="email" placeholder="email">
+                <label for="inputemail">Enter your Email</label>
+            </div>
+
+            <div class="form-floating my-2">
+                <input type="text" class="form-control" id="address1" name="address1" placeholder="address">
+                <label for="inputaddress">Address</label>
+            </div>
+
+            <div class="form-floating my-2">
+                <input type="text" class="form-control" id="address2" name="address2" placeholder="address">
+                <label for="inputaddress">Address Line 2</label>
+            </div>
+
+            <div class="form-floating my-2">
+                <input type="text" class="form-control" id="city" name="city" placeholder="city">
+                <label for="inputcity"> City</label>
+            </div>
+
+            <div class="form-floating my-2">
+                <input type="text" class="form-control" id="state" name="state" placeholder="state">
+                <label for="inputstate">State</label>
+            </div>
+
+            <div class="form-floating my-2">
+                <input type="text" class="form-control" id="zip_code" name="zip_code" placeholder="zip">
+                <label for="inputzip">Zip</label>
+            </div>
+
+            <div class="form-floating my-2">
+                <input type="tel" class="form-control" id="phone" name="phone" placeholder="phone">
+                <label for="inputphone">Contact Number</label>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Place Order</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>
+    if (localStorage.getItem('cart') == null) {
+        var cart = {};
+    }
+    else {
+        cart = JSON.parse(localStorage.getItem('cart'));
+    }
+    console.log(cart);
+
+
+    bill = 0;
+    totalbill = 0;
+    sum = 0;
+    if ($.isEmptyObject(cart)) {
+        mystr = `<p>Your Cart is Empty , Please add some item to Shop.</p>`
+        $('#items').append(mystr);
+    }
+    else {
+        for (item in cart) {
+            let qty = cart[item][0];
+            let name = cart[item][1];
+            let desc = cart[item][2];
+            let price = cart[item][3];
+
+            bill = price.slice(4,) * qty;
+            totalbill = totalbill + bill;
+            sum = sum + qty;
+
+            mystr = `<li class="list-group-item d-flex justify-content-between align-items-start">
+                        <div class="ms-2 me-auto">
+                            <div class="fw-bold">${name}</div>
+                            ${desc}  
+                        </div>
+                        <div>   
+                        <div><span class="badge bg-light text-dark rounded-pill border border-secondary">Rs. ${bill}</span></div>   
+                        <span class="badge bg-light text-dark border border-secondary">Quantity: ${qty}</span></div>
+                    </li> 
+                    <br>`
+
+
+            $('#items').append(mystr);
+        }
+            mybill = `<div class="d-inline p-2 bg-light text-dark border border-secondary">
+                        Total Amount to be Paid: <b><span id="totalbill"> ${totalbill}</span>.</b> 
+                        Enter your details below & Place your Order.</div>
+                        <br>`
+            $('#totalprice').append(mybill);
+
+    }
+    document.getElementById('cart').innerHTML = sum;
+    // document.getElementById('totalbill').innerHTML = totalbill;
+
+    $('#itemsJson').val(JSON.stringify(cart));
+
+    {% if orderd %}
+    alert("Order Successful ,Thanks for shopping with us, your order id is {{id}}. Use it to track your order with our order tracker.");
+    localStorage.clear();
+    document.location = "/shop";
+    {% endif %}
+
+    $('#amount').val($('#totalbill').html()) // # for getting amount in database
+</script>
+{% endblock %}
